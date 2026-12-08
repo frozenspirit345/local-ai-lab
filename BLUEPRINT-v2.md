@@ -76,7 +76,7 @@ Para Cline com Ollama: provider `Ollama`, base URL `http://localhost:11434`, sel
 ## 5. Roadmap de projetos
 
 ### Projeto 01 — Local RAG
-**Status:** próximo projeto a construir.
+**Status:** extração de texto por página implementada e verificada.
 
 Fluxo:
 1. Upload de PDF.
@@ -169,13 +169,15 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [ ] Criar repositório `local-ai-lab`.
 
 ### Projeto 01
-- [ ] Criar estrutura inicial do repositório.
-- [ ] Criar ambiente Python isolado.
-- [ ] Implementar extração e chunking de PDF.
+- [x] Criar a estrutura inicial de `projects/01-local-rag`.
+- [x] Criar ambiente Python isolado e instalar `pypdf` com versão fixada.
+- [x] Implementar extração de PDF por página, com numeração original a partir de 1.
+- [x] Adicionar README, testes e mensagens de erro para a extração de PDF.
+- [ ] Implementar chunking de PDF.
 - [ ] Implementar embeddings e indexação no ChromaDB.
 - [ ] Implementar recuperação e respostas com fontes.
 - [ ] Criar interface Streamlit.
-- [ ] Adicionar testes, tratamento de erros e README.
+- [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
 - [ ] Gravar demo e publicar.
 
 ## 10. Registro de decisões e progresso
@@ -188,3 +190,10 @@ Ao tomar uma decisão arquitetural relevante, registrar:
 - Consequência ou próximo passo
 
 Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência breve (comando executado, teste ou commit). Atualizar o próximo passo, sem marcar tarefas como concluídas apenas porque o código foi gerado.
+
+### 2026-12-08 — Extração de PDF no Projeto 01
+
+- Ambiente próprio em `projects/01-local-rag`, com Python 3.12.10 e `pypdf` 7.3.1 instalado via `requirements.txt`.
+- Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos quatro testes. O PDF sintético de duas páginas retornou `Texto alfa` na página 1 e `Texto beta` na página 2. Uma primeira página vazia manteve sua posição. O PDF inválido e o PDF sem texto extraível receberam mensagens distintas.
+- O comando de extração exibiu os textos com os números das páginas e retornou código `0`. Os dois casos de erro retornaram código `1`.
+- Próximo passo: dividir o texto em trechos preservando a referência à página de origem.
