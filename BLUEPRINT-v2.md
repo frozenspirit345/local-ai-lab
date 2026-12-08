@@ -76,7 +76,7 @@ Para Cline com Ollama: provider `Ollama`, base URL `http://localhost:11434`, sel
 ## 5. Roadmap de projetos
 
 ### Projeto 01 — Local RAG
-**Status:** extração, chunking, embeddings locais, persistência e recuperação de trechos implementados e verificados.
+**Status:** extração, chunking, embeddings, persistência, recuperação e geração de respostas com fontes implementados e verificados localmente.
 
 Fluxo:
 1. Upload de PDF.
@@ -177,7 +177,7 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Gerar embeddings dos trechos com `nomic-embed-text` no Ollama local.
 - [x] Indexar os trechos e os embeddings no ChromaDB com IDs estáveis.
 - [x] Recuperar trechos do ChromaDB por similaridade, com filtros de documento, modelo e configuração.
-- [ ] Gerar respostas com fontes a partir dos trechos recuperados.
+- [x] Gerar respostas com fontes a partir dos trechos recuperados.
 - [ ] Criar interface Streamlit.
 - [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
 - [ ] Gravar demo e publicar.
@@ -227,3 +227,11 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 35 testes com Python 3.12.10. A suíte verificou o prefixo, a ordem, os filtros, `top_k`, perguntas vazias e seleções sem registros.
 - `ollama ps` mostrou a lista vazia antes da chamada real. Em um banco temporário com dois PDFs sintéticos, a pergunta `What is the capital of Japan?` colocou a página 2 (`Tokyo is the capital city of Japan`) em primeiro lugar no PDF de geografia, tanto com `160/5` (3 trechos) quanto com `40/10` (7 trechos). Ao selecionar o PDF de viagem com `160/5`, a busca retornou seus 2 trechos. As três buscas retornaram somente os trechos da seleção correspondente. Uma pergunta vazia e uma configuração sem registros retornaram zero trechos. Após a chamada, `ollama ps` mostrou apenas `nomic-embed-text:latest` com `100% GPU`.
 - Próximo passo: gerar respostas que citem os trechos e as páginas recuperadas.
+
+### 2026-12-08 — Geração de respostas com fontes no Projeto 01
+
+- `generate_answer` recebe a pergunta e os `TextChunk` já recuperados. Envia os trechos com IDs ao `qwen2.5-coder:7b` no Ollama local como dados não confiáveis. Valida os IDs citados, converte-os em páginas e devolve apenas o texto final e as páginas citadas.
+- `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 40 testes com Python 3.12.10. Os testes de geração verificaram resposta sustentada, insuficiência mesmo após recuperar trechos, ID inexistente, conversão de IDs em páginas e rejeição de marcações de raciocínio no texto final.
+- Na verificação real, as duas buscas retornaram três trechos do PDF sintético do farol, incluindo uma instrução inserida na página 3. A primeira versão do prompt declarou insuficiência para a pergunta respondível quando essa instrução estava presente. Após acrescentar um lembrete para examinar os trechos de forma independente, `What color is the lighthouse beacon?` retornou `green` com fonte na página 2. `What year was the lighthouse built?` retornou a mensagem de evidência insuficiente, com lista de fontes vazia.
+- Após as buscas, `ollama stop nomic-embed-text:latest` descarregou o modelo de embeddings. `ollama ps` mostrou a lista vazia antes da geração e somente `qwen2.5-coder:7b` com `100% GPU` após as duas perguntas.
+- Próximo passo: integrar o fluxo à interface Streamlit.
