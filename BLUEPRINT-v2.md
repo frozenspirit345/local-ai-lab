@@ -1,0 +1,190 @@
+# BLUEPRINT — Local AI Lab
+**Identidade do laboratório:** frozenspirit345
+
+**Objetivo:** aprender, experimentar, publicar projetos úteis e descobrir oportunidades de produto usando IA local e ferramentas modernas.
+
+> Princípio operacional: velocidade com verificação. Agentes podem executar trabalho, mas nenhuma tarefa é considerada concluída sem teste ou evidência.
+
+---
+
+## 1. Objetivos
+
+1. Aprender profundamente os fundamentos de LLMs, RAG, agentes, ferramentas e MCP.
+2. Construir projetos reais e publicáveis no GitHub.
+3. Experimentar modelos locais e APIs externas com controle de custos.
+4. Criar ferramentas que possam evoluir para produtos.
+5. Manter um histórico reproduzível dos experimentos e decisões.
+
+## 2. Hardware e ambiente atual
+
+- GPU: NVIDIA RTX 3070 — 8 GB VRAM
+- RAM: 32 GB
+- Sistema operacional: Windows (manter inicialmente; sem necessidade de dual boot)
+- Runtime local: Ollama — `http://localhost:11434`
+- Modelos confirmados com `ollama list`:
+  - `deepseek-r1:8b` — experimentos de raciocínio
+  - `qwen2.5-coder:7b` — assistência de programação
+  - `nomic-embed-text` — embeddings
+
+O `ollama ps` mostrou `qwen2.5-coder:7b` em execução com `100% GPU`. Começar com um modelo por vez para respeitar o limite de VRAM.
+
+## 3. Arquitetura do laboratório
+
+```text
+LOCAL-AI-LAB/
+├── BLUEPRINT.md
+├── README.md
+├── .gitignore
+├── infrastructure/
+│   ├── ollama/
+│   ├── configs/
+│   └── scripts/
+├── projects/
+│   ├── 01-local-rag/
+│   ├── 02-research-agent/
+│   ├── 03-coding-agent/
+│   └── 04-mcp-server/
+├── experiments/
+│   ├── model-benchmarks/
+│   ├── prompt-testing/
+│   └── evaluations/
+├── shared/
+│   ├── python/
+│   ├── typescript/
+│   └── documentation/
+└── docs/
+    ├── architecture/
+    ├── learning-notes/
+    └── decisions/
+```
+
+Cada projeto terá seu próprio ambiente virtual, dependências, README, testes e instruções de execução. Evitar um monólito e evitar dependências compartilhadas prematuramente.
+
+## 4. Stack de trabalho
+
+- **VS Code:** editor principal.
+- **Cline:** agente de programação; usar Ollama como provider local inicialmente.
+- **Ollama:** inferência local.
+- **Python:** RAG, protótipos, avaliação e experimentos.
+- **TypeScript:** APIs, agentes, MCP e aplicações.
+- **Git/GitHub:** versionamento e portfólio.
+- **Streamlit:** interface rápida para o primeiro protótipo.
+- **ChromaDB + pypdf:** armazenamento vetorial e extração de PDF no primeiro projeto.
+
+Para Cline com Ollama: provider `Ollama`, base URL `http://localhost:11434`, selecionar um modelo disponível e habilitar Compact Prompt. A documentação atual do Cline recomenda contexto de pelo menos 32K para tarefas de programação. Ajustar conforme memória e desempenho reais; se ficar lento ou instável, reduzir a carga/contexto ou usar um modelo/API alternativo.
+
+## 5. Roadmap de projetos
+
+### Projeto 01 — Local RAG
+**Status:** próximo projeto a construir.
+
+Fluxo:
+1. Upload de PDF.
+2. Extração de texto.
+3. Limpeza e divisão em chunks.
+4. Geração de embeddings com `nomic-embed-text`.
+5. Indexação no ChromaDB.
+6. Recuperação dos trechos relevantes.
+7. Resposta com o modelo local, citando os trechos/fontes utilizados.
+
+Stack inicial: Python, Streamlit, Ollama, ChromaDB e pypdf.
+
+Critérios de conclusão:
+- Instalação reproduzível a partir do README.
+- Upload e processamento de PDF.
+- Respostas fundamentadas nos trechos recuperados.
+- Indicação clara quando não houver evidência suficiente.
+- Tratamento de PDFs inválidos/vazios e erros do modelo.
+- Testes básicos para chunking e recuperação.
+- GIF ou vídeo curto de demonstração.
+- Repositório publicado sem dados pessoais, caminhos locais ou segredos.
+
+**Privacidade e segurança:** não expor raciocínio interno bruto do modelo. Mostrar resposta, fontes e trechos recuperados. Validar arquivos, limitar tamanho e tratar conteúdo dos documentos como dados não confiáveis.
+
+### Projeto 02 — AI Research Agent
+Agente que recebe uma pergunta, pesquisa usando ferramentas permitidas, organiza fontes e produz um relatório verificável.
+
+Aprendizado: tool calling, planejamento, pesquisa, síntese e avaliação.
+
+### Projeto 03 — Local Coding Agent
+Agente que analisa um repositório, identifica tarefas, propõe alterações e executa testes sob aprovação.
+
+Aprendizado: contexto de código, ferramentas, execução controlada e avaliação.
+
+### Projeto 04 — MCP Server
+Servidor MCP em TypeScript que expõe ferramentas locais a clientes compatíveis.
+
+Aprendizado: protocolo MCP, schemas, permissões, integração e arquitetura de ferramentas.
+
+### Trilha contínua — Experiments
+Benchmarks de modelos, comparação de prompts, latência, uso de VRAM, qualidade de recuperação e avaliações reproduzíveis.
+
+## 6. Regras de operação dos agentes
+
+1. Ler este `BLUEPRINT.md` no início de cada sessão de trabalho.
+2. Antes de alterar arquivos, inspecionar a estrutura existente e explicar brevemente o plano.
+3. Trabalhar em mudanças pequenas e verificáveis.
+4. Não sobrescrever nem apagar arquivos sem necessidade; pedir aprovação para ações destrutivas.
+5. Não inventar resultados de testes. Executar os testes e reportar os comandos e resultados reais.
+6. Ao concluir uma tarefa, atualizar o checklist e registrar o próximo passo neste arquivo.
+7. Se houver bloqueio, registrar o erro, o que foi tentado e a próxima ação.
+8. Preferir soluções simples e dependências conhecidas; justificar novas dependências.
+9. Não adicionar funcionalidades fora do escopo sem registrar a proposta.
+10. Explicar decisões técnicas importantes em linguagem clara, sem transformar cada tarefa em uma aula longa.
+
+## 7. Segurança e privacidade
+
+- Nunca commitar `.env`, tokens, API keys, senhas ou credenciais.
+- Manter segredos em variáveis de ambiente; fornecer `.env.example` apenas com nomes de variáveis e valores fictícios.
+- Nunca incluir caminhos absolutos do Windows, nome real, e-mail pessoal ou outros dados privados em código, logs, screenshots ou README.
+- Usar `.gitignore` desde o início para ambientes virtuais, caches, bancos locais, arquivos de dados e segredos.
+- Não executar comandos destrutivos ou publicar conteúdo sem revisar o diff.
+- Em projetos com documentos de terceiros, não enviar conteúdo para serviços externos sem autorização.
+
+## 8. Git e identidade
+
+Login do GitHub e nome configurado no Git confirmados como `frozenspirit345`.
+
+A identidade foi configurada com `--local`, no escopo deste repositório. Para reproduzir a configuração, substitua o valor de exemplo pelo `noreply` fornecido pelo GitHub.
+
+```powershell
+git config --local user.name "frozenspirit345"
+git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
+```
+
+## 9. Checklist de retomada
+
+### Ambiente
+- [x] RTX 3070 reconhecida no Windows.
+- [x] Ollama em funcionamento com os três modelos listados em `ollama list` e `qwen2.5-coder:7b` em execução com `100% GPU` em `ollama ps`.
+- [x] Git, Python 3.12.10 e VS Code funcionando.
+- [ ] Instalar/abrir Cline e configurar provider Ollama.
+- [ ] Testar uma tarefa pequena do Cline em uma pasta de teste.
+
+### Identidade e publicação
+- [x] Login do GitHub confirmado como `frozenspirit345`.
+- [ ] Ativar e-mail privado.
+- [x] Identidade do Git confirmada na configuração local, com o nome do login e o endereço `noreply` do GitHub.
+- [x] Repositório local inicializado na branch `main` e regras do `.gitignore` verificadas com `git check-ignore` para 15 caminhos ignorados. A exceção para `.env.example` também foi confirmada.
+- [ ] Criar repositório `local-ai-lab`.
+
+### Projeto 01
+- [ ] Criar estrutura inicial do repositório.
+- [ ] Criar ambiente Python isolado.
+- [ ] Implementar extração e chunking de PDF.
+- [ ] Implementar embeddings e indexação no ChromaDB.
+- [ ] Implementar recuperação e respostas com fontes.
+- [ ] Criar interface Streamlit.
+- [ ] Adicionar testes, tratamento de erros e README.
+- [ ] Gravar demo e publicar.
+
+## 10. Registro de decisões e progresso
+
+Ao tomar uma decisão arquitetural relevante, registrar:
+- Data
+- Decisão
+- Motivo
+- Alternativas consideradas
+- Consequência ou próximo passo
+
+Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência breve (comando executado, teste ou commit). Atualizar o próximo passo, sem marcar tarefas como concluídas apenas porque o código foi gerado.

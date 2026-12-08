@@ -1,0 +1,26 @@
+# Ambientes virtuais Python
+.venv/
+venv/
+
+# Caches e bytecode Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# PDFs de teste
+**/tests/**/*.pdf
+**/test-data/**/*.pdf
+
+# Persistência local do ChromaDB
+chroma/
+chroma_db/
+.chroma/
+chroma.sqlite3
+chroma.sqlite3-*
