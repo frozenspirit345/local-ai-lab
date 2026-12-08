@@ -76,7 +76,7 @@ Para Cline com Ollama: provider `Ollama`, base URL `http://localhost:11434`, sel
 ## 5. Roadmap de projetos
 
 ### Projeto 01 — Local RAG
-**Status:** extração de texto por página implementada e verificada.
+**Status:** extração e chunking por página implementados e verificados.
 
 Fluxo:
 1. Upload de PDF.
@@ -173,7 +173,7 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Criar ambiente Python isolado e instalar `pypdf` com versão fixada.
 - [x] Implementar extração de PDF por página, com numeração original a partir de 1.
 - [x] Adicionar README, testes e mensagens de erro para a extração de PDF.
-- [ ] Implementar chunking de PDF.
+- [x] Implementar chunking de PDF com sobreposição por página e limites configuráveis.
 - [ ] Implementar embeddings e indexação no ChromaDB.
 - [ ] Implementar recuperação e respostas com fontes.
 - [ ] Criar interface Streamlit.
@@ -197,3 +197,10 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos quatro testes. O PDF sintético de duas páginas retornou `Texto alfa` na página 1 e `Texto beta` na página 2. Uma primeira página vazia manteve sua posição. O PDF inválido e o PDF sem texto extraível receberam mensagens distintas.
 - O comando de extração exibiu os textos com os números das páginas e retornou código `0`. Os dois casos de erro retornaram código `1`.
 - Próximo passo: dividir o texto em trechos preservando a referência à página de origem.
+
+### 2026-12-08 — Chunking no Projeto 01
+
+- O chunking recebe os objetos `PageText` do extrator e preserva o número original da página. Usa 1.000 caracteres por trecho e 150 de sobreposição por padrão. A sobreposição se aplica dentro de cada página, e páginas sem texto são puladas.
+- Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 13 testes com Python 3.12.10. Os nove testes de chunking verificaram páginas curtas, longas, vazias e consecutivas, parâmetros inválidos, sobreposição zero, o trecho final e os valores padrão.
+- Na verificação integrada, um PDF sintético com a página 2 vazia gerou `abcd` e `cdef` na página 1 e `UVWX` e `WXYZ` na página 3, usando tamanho 4 e sobreposição 2.
+- Próximo passo: gerar embeddings dos trechos com `nomic-embed-text`.
