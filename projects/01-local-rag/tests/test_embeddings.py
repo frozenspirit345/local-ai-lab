@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from chunking import TextChunk
-from embeddings import EmbeddingError, embed_chunks
+from embeddings import EmbeddingError, embed_chunks, embed_query
 
 
 class EmbedChunksTests(unittest.TestCase):
@@ -40,6 +40,24 @@ class EmbedChunksTests(unittest.TestCase):
 
     def test_entrada_vazia_dispensa_a_conexao(self) -> None:
         self.assertEqual(embed_chunks([]), [])
+        self.connect.assert_not_called()
+
+    def test_pergunta_usa_prefixo_de_busca_no_mesmo_cliente(self) -> None:
+        self.set_response({"embeddings": [[0.25] * 768]})
+
+        self.assertEqual(embed_query(" Qual é a capital do Japão? ", timeout=4), (0.25,) * 768)
+        self.connect.assert_called_once_with("127.0.0.1", 11434, timeout=4)
+        method, path, body, _ = self.connection.request.call_args.args
+        self.assertEqual((method, path), ("POST", "/api/embed"))
+        self.assertEqual(json.loads(body), {
+            "model": "nomic-embed-text",
+            "input": ["search_query: Qual é a capital do Japão?"],
+            "truncate": False,
+        })
+
+    def test_embedding_da_pergunta_rejeita_texto_vazio(self) -> None:
+        with self.assertRaisesRegex(ValueError, "pergunta deve conter texto"):
+            embed_query(" \n")
         self.connect.assert_not_called()
 
     def test_exibe_erro_quando_o_ollama_esta_indisponivel(self) -> None:

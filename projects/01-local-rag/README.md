@@ -95,6 +95,35 @@ with closing(chromadb.PersistentClient(path="chroma_db", settings=settings)) as 
 
 O banco local fica em `chroma_db/`, ignorado pelo Git. Na coleção `local_rag`, cada registro guarda o vetor já gerado pelo Ollama, o texto, `document_id` e `page_number`, além da posição do trecho e da configuração usada. O identificador do documento é o SHA-256 dos bytes do PDF. O ID de cada trecho deriva desse identificador, do modelo, de `chunk_size`, de `overlap` e da posição no documento. Repetir a indexação com o mesmo PDF e configuração atualiza os mesmos registros via `upsert`. [Documentação do ChromaDB](https://docs.trychroma.com/docs/collections/update-data)
 
+## Recuperação de trechos
+
+Depois de indexar o PDF, use o mesmo arquivo e os mesmos valores de `chunk_size` e `overlap` usados na indexação. A função gera o vetor da pergunta no Ollama local com `nomic-embed-text` e o prefixo `search_query: `. O ChromaDB filtra os registros pelo identificador do PDF, modelo e configuração de chunking antes de ranquear os trechos. [Busca no ChromaDB](https://docs.trychroma.com/docs/querying-collections/query-and-get) · [Documentação do modelo](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5)
+
+Na pasta do projeto, com o Ollama em execução, substitua `documento.pdf` e a pergunta no exemplo para PowerShell.
+
+```powershell
+@'
+from contextlib import closing
+
+import chromadb
+from chromadb.config import Settings
+
+from indexing import pdf_document_id
+from retrieval import retrieve_chunks
+
+settings = Settings(anonymized_telemetry=False)
+with closing(chromadb.PersistentClient(path="chroma_db", settings=settings)) as client:
+    results = retrieve_chunks(
+        client, pdf_document_id("documento.pdf"), "Qual e o tema do documento?",
+        chunk_size=1000, overlap=150, top_k=5,
+    )
+    for chunk in results:
+        print(f"Pagina {chunk.page_number}: {chunk.text}")
+'@ | .\.venv\Scripts\python.exe -
+```
+
+O retorno contém até `top_k` objetos `TextChunk` na ordem da busca, com texto e número original da página. Use um `top_k` positivo. Uma pergunta vazia ou uma seleção sem registros retorna `[]` antes de chamar o Ollama.
+
 ## Testes
 
 Execute os testes com o mesmo ambiente virtual. Os PDFs e os bancos ChromaDB usados nos testes ficam em pastas temporárias. As respostas do Ollama são simuladas pelo `unittest`.
@@ -102,3 +131,5 @@ Execute os testes com o mesmo ambiente virtual. Os PDFs e os bancos ChromaDB usa
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+A suíte passou nos 35 testes. Na verificação com Ollama e um banco temporário, `What is the capital of Japan?` retornou a página 2 do PDF de geografia em primeiro lugar nas configurações `160/5` e `40/10` (`chunk_size`/`overlap`). Os dois PDFs permaneceram isolados na busca.

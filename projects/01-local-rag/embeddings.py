@@ -30,9 +30,28 @@ def embed_chunks(
     if not ordered_chunks:
         return []
 
+    vectors = _embed_texts(
+        [f"search_document: {chunk.text}" for chunk in ordered_chunks], timeout=timeout
+    )
+    return [
+        EmbeddedChunk(chunk, vector)
+        for chunk, vector in zip(ordered_chunks, vectors, strict=True)
+    ]
+
+
+def embed_query(question: str, *, timeout: float = 30.0) -> tuple[float, ...]:
+    """Gera o vetor de uma pergunta para a busca por similaridade."""
+    question = question.strip()
+    if not question:
+        raise ValueError("A pergunta deve conter texto.")
+
+    return _embed_texts([f"search_query: {question}"], timeout=timeout)[0]
+
+
+def _embed_texts(inputs: list[str], *, timeout: float) -> list[tuple[float, ...]]:
     body = json.dumps({
         "model": MODEL,
-        "input": [f"search_document: {chunk.text}" for chunk in ordered_chunks],
+        "input": inputs,
         "truncate": False,
     }).encode("utf-8")
 
@@ -57,13 +76,13 @@ def embed_chunks(
         raise EmbeddingError("Resposta inválida do Ollama. Esperava uma lista de embeddings.")
 
     vectors = data["embeddings"]
-    if len(vectors) != len(ordered_chunks):
+    if len(vectors) != len(inputs):
         raise EmbeddingError(
-            f"Resposta inválida do Ollama. Esperava {len(ordered_chunks)} vetores e recebeu {len(vectors)}."
+            f"Resposta inválida do Ollama. Esperava {len(inputs)} vetores e recebeu {len(vectors)}."
         )
 
-    embedded_chunks = []
-    for index, (chunk, vector) in enumerate(zip(ordered_chunks, vectors, strict=True), start=1):
+    validated_vectors = []
+    for index, vector in enumerate(vectors, start=1):
         if not isinstance(vector, list) or len(vector) != EMBEDDING_DIMENSION:
             raise EmbeddingError(
                 f"Resposta inválida do Ollama. O vetor {index} deve ter dimensão {EMBEDDING_DIMENSION}."
@@ -72,6 +91,6 @@ def embed_chunks(
             raise EmbeddingError(
                 f"Resposta inválida do Ollama. O vetor {index} contém um valor que não é um número finito."
             )
-        embedded_chunks.append(EmbeddedChunk(chunk, tuple(vector)))
+        validated_vectors.append(tuple(vector))
 
-    return embedded_chunks
+    return validated_vectors

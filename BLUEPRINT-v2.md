@@ -76,7 +76,7 @@ Para Cline com Ollama: provider `Ollama`, base URL `http://localhost:11434`, sel
 ## 5. Roadmap de projetos
 
 ### Projeto 01 — Local RAG
-**Status:** extração, chunking por página, embeddings locais e persistência no ChromaDB implementados e verificados.
+**Status:** extração, chunking, embeddings locais, persistência e recuperação de trechos implementados e verificados.
 
 Fluxo:
 1. Upload de PDF.
@@ -176,7 +176,8 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Implementar chunking de PDF com sobreposição por página e limites configuráveis.
 - [x] Gerar embeddings dos trechos com `nomic-embed-text` no Ollama local.
 - [x] Indexar os trechos e os embeddings no ChromaDB com IDs estáveis.
-- [ ] Implementar recuperação e respostas com fontes.
+- [x] Recuperar trechos do ChromaDB por similaridade, com filtros de documento, modelo e configuração.
+- [ ] Gerar respostas com fontes a partir dos trechos recuperados.
 - [ ] Criar interface Streamlit.
 - [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
 - [ ] Gravar demo e publicar.
@@ -219,3 +220,10 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m pip check` confirmou as dependências e `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 26 testes, incluindo três de persistência.
 - Com os vetores reais do PDF sintético, o banco temporário teve quatro registros na primeira gravação, quatro após repetir a indexação com os mesmos IDs e quatro após fechar e reabrir o cliente. A leitura confirmou o identificador do PDF, os vetores de 768 dimensões e os textos `abcd` e `cdef` na página 1 e `UVWX` e `WXYZ` na página 3.
 - Próximo passo: recuperar trechos pela similaridade dos vetores usando os metadados de página como referência.
+
+### 2026-12-08 — Recuperação de trechos no Projeto 01
+
+- A pergunta usa `search_query: ` e o mesmo cliente Ollama dos documentos. O ChromaDB aplica os filtros `document_id`, `embedding_model`, `chunk_size` e `overlap` e retorna até `top_k` trechos com texto e página, na ordem da busca.
+- Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 35 testes com Python 3.12.10. A suíte verificou o prefixo, a ordem, os filtros, `top_k`, perguntas vazias e seleções sem registros.
+- `ollama ps` mostrou a lista vazia antes da chamada real. Em um banco temporário com dois PDFs sintéticos, a pergunta `What is the capital of Japan?` colocou a página 2 (`Tokyo is the capital city of Japan`) em primeiro lugar no PDF de geografia, tanto com `160/5` (3 trechos) quanto com `40/10` (7 trechos). Ao selecionar o PDF de viagem com `160/5`, a busca retornou seus 2 trechos. As três buscas retornaram somente os trechos da seleção correspondente. Uma pergunta vazia e uma configuração sem registros retornaram zero trechos. Após a chamada, `ollama ps` mostrou apenas `nomic-embed-text:latest` com `100% GPU`.
+- Próximo passo: gerar respostas que citem os trechos e as páginas recuperadas.
