@@ -76,7 +76,7 @@ Para Cline com Ollama: provider `Ollama`, base URL `http://localhost:11434`, sel
 ## 5. Roadmap de projetos
 
 ### Projeto 01 — Local RAG
-**Status:** extração, chunking por página e embeddings locais implementados e verificados.
+**Status:** extração, chunking por página, embeddings locais e persistência no ChromaDB implementados e verificados.
 
 Fluxo:
 1. Upload de PDF.
@@ -175,7 +175,7 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Adicionar README, testes e mensagens de erro para a extração de PDF.
 - [x] Implementar chunking de PDF com sobreposição por página e limites configuráveis.
 - [x] Gerar embeddings dos trechos com `nomic-embed-text` no Ollama local.
-- [ ] Indexar os trechos e os embeddings no ChromaDB.
+- [x] Indexar os trechos e os embeddings no ChromaDB com IDs estáveis.
 - [ ] Implementar recuperação e respostas com fontes.
 - [ ] Criar interface Streamlit.
 - [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
@@ -212,3 +212,10 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 23 testes com Python 3.12.10. Dez testes simularam respostas e falhas do Ollama, incluindo conexão recusada, timeout e respostas com quantidade ou dimensão incorreta.
 - `ollama ps` mostrou a lista vazia antes da chamada real. O PDF sintético do teste de chunking gerou quatro vetores distintos, todos de dimensão 768, nesta ordem: página 1 (`abcd`, `cdef`) e página 3 (`UVWX`, `WXYZ`). Após a chamada, `ollama ps` mostrou apenas `nomic-embed-text:latest` com `100% GPU`.
 - Próximo passo: indexar os trechos e os embeddings no ChromaDB preservando a referência à página.
+
+### 2026-12-08 — Persistência no ChromaDB no Projeto 01
+
+- ChromaDB 1.5.9 instalado na `.venv`. A coleção `local_rag` recebe os vetores já gerados pelo Ollama, o texto e os metadados de documento e página. O ID de cada trecho deriva do SHA-256 do PDF, do modelo, da configuração de chunking e da posição do trecho. O `upsert` atualiza o mesmo registro quando o ID se repete.
+- Na pasta do projeto, `.\.venv\Scripts\python.exe -m pip check` confirmou as dependências e `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 26 testes, incluindo três de persistência.
+- Com os vetores reais do PDF sintético, o banco temporário teve quatro registros na primeira gravação, quatro após repetir a indexação com os mesmos IDs e quatro após fechar e reabrir o cliente. A leitura confirmou o identificador do PDF, os vetores de 768 dimensões e os textos `abcd` e `cdef` na página 1 e `UVWX` e `WXYZ` na página 3.
+- Próximo passo: recuperar trechos pela similaridade dos vetores usando os metadados de página como referência.
