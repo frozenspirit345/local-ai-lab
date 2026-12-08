@@ -12,6 +12,18 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
+## Interface local
+
+Com o Ollama em execução e `nomic-embed-text` e `qwen2.5-coder:7b` instalados, abra a interface no PowerShell a partir da pasta do projeto.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run .\app.py --server.address=127.0.0.1 --browser.gatherUsageStats=false
+```
+
+Selecione um PDF de até 10 MiB e clique em **Indexar PDF**. O app valida o arquivo e exige texto extraível. Depois da indexação, use **Perguntar** quantas vezes quiser para ver a resposta, as páginas citadas e os trechos recuperados. Trocar de arquivo limpa a resposta e pede uma nova indexação. Os vetores e os trechos ficam no ChromaDB local em `chroma_db/`.
+
+O app consulta os modelos carregados no Ollama e espera o modelo anterior sair da memória antes de alternar entre a busca e a geração. Se houver outro modelo carregado, a interface informa qual precisa ser encerrado. [Modelos carregados no Ollama](https://docs.ollama.com/api/ps)
+
 ## Extração
 
 Na pasta do projeto, substitua `documento.pdf` pelo caminho do PDF. Cada texto aparece sob o número da sua página.
