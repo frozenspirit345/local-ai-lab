@@ -76,7 +76,7 @@ Para Cline com Ollama: provider `Ollama`, base URL `http://localhost:11434`, sel
 ## 5. Roadmap de projetos
 
 ### Projeto 01 — Local RAG
-**Status:** extração e chunking por página implementados e verificados.
+**Status:** extração, chunking por página e embeddings locais implementados e verificados.
 
 Fluxo:
 1. Upload de PDF.
@@ -174,7 +174,8 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Implementar extração de PDF por página, com numeração original a partir de 1.
 - [x] Adicionar README, testes e mensagens de erro para a extração de PDF.
 - [x] Implementar chunking de PDF com sobreposição por página e limites configuráveis.
-- [ ] Implementar embeddings e indexação no ChromaDB.
+- [x] Gerar embeddings dos trechos com `nomic-embed-text` no Ollama local.
+- [ ] Indexar os trechos e os embeddings no ChromaDB.
 - [ ] Implementar recuperação e respostas com fontes.
 - [ ] Criar interface Streamlit.
 - [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
@@ -204,3 +205,10 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 13 testes com Python 3.12.10. Os nove testes de chunking verificaram páginas curtas, longas, vazias e consecutivas, parâmetros inválidos, sobreposição zero, o trecho final e os valores padrão.
 - Na verificação integrada, um PDF sintético com a página 2 vazia gerou `abcd` e `cdef` na página 1 e `UVWX` e `WXYZ` na página 3, usando tamanho 4 e sobreposição 2.
 - Próximo passo: gerar embeddings dos trechos com `nomic-embed-text`.
+
+### 2026-12-08 — Embeddings no Projeto 01
+
+- `embed_chunks` usa a biblioteca padrão do Python para enviar um lote ao Ollama local. A função mantém os objetos `TextChunk` originais na ordem recebida e exige um vetor de 768 valores numéricos finitos por trecho.
+- Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 23 testes com Python 3.12.10. Dez testes simularam respostas e falhas do Ollama, incluindo conexão recusada, timeout e respostas com quantidade ou dimensão incorreta.
+- `ollama ps` mostrou a lista vazia antes da chamada real. O PDF sintético do teste de chunking gerou quatro vetores distintos, todos de dimensão 768, nesta ordem: página 1 (`abcd`, `cdef`) e página 3 (`UVWX`, `WXYZ`). Após a chamada, `ollama ps` mostrou apenas `nomic-embed-text:latest` com `100% GPU`.
+- Próximo passo: indexar os trechos e os embeddings no ChromaDB preservando a referência à página.
