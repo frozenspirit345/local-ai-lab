@@ -181,6 +181,7 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Recuperar trechos do ChromaDB por similaridade, com filtros de documento, modelo e configuração.
 - [x] Gerar respostas com fontes a partir dos trechos recuperados.
 - [x] Criar interface Streamlit com upload, indexação explícita e perguntas sobre o PDF selecionado.
+- [x] Testar com AppTest que duas perguntas reutilizam o mesmo PDF após uma única indexação.
 - [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
 - [x] Gravar e publicar a demonstração do Local RAG no README.
 
@@ -251,3 +252,10 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - O repositório público `frozenspirit345/local-ai-lab` foi publicado na branch `main`. `git ls-remote origin refs/heads/main` confirmou o commit `f575d63`, que inclui o README da raiz e a demonstração do farol em `docs/media/local-rag-demo.gif`.
 - A checagem do histórico não encontrou PDFs, arquivos `.env`, ambientes virtuais ou bancos locais rastreados. A busca nos arquivos de texto não encontrou caminhos absolutos do Windows nem correspondências para os padrões de tokens e chaves privadas pesquisados. Os endereços de autoria e de commit no histórico usam `noreply` do GitHub.
 - Próximo passo: incluir na suíte um teste da interface que cubra upload, indexação única e perguntas sucessivas.
+
+### 2026-12-08 — Teste de sessão do Streamlit
+
+- `tests/test_streamlit_app.py` usa o PDF sintético do farol e aciona os widgets em uma única sessão de AppTest, com ChromaDB temporário e chamadas ao Ollama simuladas.
+- O teste confirmou zero chamadas a `index_chunks` no upload, uma após clicar em **Indexar PDF** e uma no total após enviar duas perguntas. As duas buscas receberam as perguntas na ordem de envio e o mesmo identificador SHA-256 dos bytes enviados. O AppTest terminou sem exceções na interface.
+- Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_streamlit_app.py -v` passou em 1 teste e `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 44 testes. O Streamlit emitiu o aviso `missing ScriptRunContext` nas duas execuções, ambas com código de saída 0.
+- Próximo passo: automatizar a verificação de que trocar o PDF limpa a resposta da sessão anterior.
