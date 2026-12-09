@@ -30,6 +30,8 @@ O `ollama ps` mostrou `qwen2.5-coder:7b` em execução com `100% GPU`. Começar 
 
 ## 3. Arquitetura do laboratório
 
+A árvore abaixo é planejada. A versão publicada contém `projects/01-local-rag` e `docs/media`. As demais pastas entram conforme os projetos, experimentos e registros do laboratório precisarem delas.
+
 ```text
 LOCAL-AI-LAB/
 ├── BLUEPRINT.md
@@ -163,10 +165,10 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 
 ### Identidade e publicação
 - [x] Login do GitHub confirmado como `frozenspirit345`.
-- [ ] Ativar e-mail privado.
+- [x] Confirmar o e-mail privado no GitHub. A opção `Keep my email addresses private` apareceu como `On` na tela de configurações em 08/12/2026.
 - [x] Identidade do Git confirmada na configuração local, com o nome do login e o endereço `noreply` do GitHub.
 - [x] Repositório local inicializado na branch `main` e regras do `.gitignore` verificadas com `git check-ignore` para 15 caminhos ignorados. A exceção para `.env.example` também foi confirmada.
-- [ ] Criar repositório `local-ai-lab`.
+- [x] Criar e publicar o repositório `local-ai-lab` no GitHub.
 
 ### Projeto 01
 - [x] Criar a estrutura inicial de `projects/01-local-rag`.
@@ -180,7 +182,7 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Gerar respostas com fontes a partir dos trechos recuperados.
 - [x] Criar interface Streamlit com upload, indexação explícita e perguntas sobre o PDF selecionado.
 - [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
-- [ ] Gravar demo e publicar.
+- [x] Gravar e publicar a demonstração do Local RAG no README.
 
 ## 10. Registro de decisões e progresso
 
@@ -243,3 +245,9 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - Na segunda pergunta, a consulta de modelos mostrou esta sequência: Qwen, lista vazia, `nomic-embed-text:latest`, lista vazia e Qwen. A troca para um PDF inválido limpou a resposta anterior. O app exibiu `PDF inválido ou ilegível.` e rejeitou arquivos vazios e acima de 10 MiB antes de acionar o Ollama.
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests` passou nos 43 testes e `.\.venv\Scripts\python.exe -m pip check` confirmou as dependências.
 - Próximo passo: gravar a demonstração do fluxo local.
+
+### 2026-12-08 — Publicação do Local RAG
+
+- O repositório público `frozenspirit345/local-ai-lab` foi publicado na branch `main`. `git ls-remote origin refs/heads/main` confirmou o commit `f575d63`, que inclui o README da raiz e a demonstração do farol em `docs/media/local-rag-demo.gif`.
+- A checagem do histórico não encontrou PDFs, arquivos `.env`, ambientes virtuais ou bancos locais rastreados. A busca nos arquivos de texto não encontrou caminhos absolutos do Windows nem correspondências para os padrões de tokens e chaves privadas pesquisados. Os endereços de autoria e de commit no histórico usam `noreply` do GitHub.
+- Próximo passo: incluir na suíte um teste da interface que cubra upload, indexação única e perguntas sucessivas.
