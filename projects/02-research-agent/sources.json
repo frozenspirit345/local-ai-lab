@@ -1,0 +1,12 @@
+[
+  {
+    "title": "Inventário do Farol de Aurora",
+    "identifier": "farol-aurora",
+    "text": "O intervalo da luz do Farol de Aurora é de doze segundos.\nA equipe inspeciona a lente do farol toda segunda-feira."
+  },
+  {
+    "title": "Diário da Estufa de Boreal",
+    "identifier": "estufa-boreal",
+    "text": "A estufa de Boreal cultiva manjericão e hortelã.\nA irrigação automática começa às seis da manhã."
+  }
+]
