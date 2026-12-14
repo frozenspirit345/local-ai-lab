@@ -53,6 +53,25 @@ fontes. A segunda gera um relatório com a mensagem **Nenhuma correspondência n
 fontes locais.** Uma entrada JSON inválida gera uma mensagem de erro e código
 de saída 2.
 
+## Avaliação da busca e do relatório
+
+O arquivo `evaluation_cases.json` reúne nove consultas com os títulos,
+identificadores e trechos esperados. Três consultas têm `expected_results: []`,
+o que representa ausência de evidência nas fontes locais. O avaliador executa
+`research.py --json` e passa a saída para `report.py`. Cada caso verifica o
+JSON e o relatório. O resultado inclui a pontuação e detalhes das divergências.
+
+Na pasta do projeto, execute no PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 .\evaluate.py
+```
+
+O código de saída é 0 quando todos os casos passam e 1 quando há divergência.
+Na primeira execução, 8 de 9 passaram. A pergunta sobre o intervalo entre os
+clarões espera `farol-aurora`, mas retorna `[]` porque a busca exige que os
+termos relevantes apareçam no trecho.
+
 ## Testes
 
 ```powershell

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "intervalo-da-luz",
+    "question": "Qual é o intervalo da luz do Farol de Aurora?",
+    "expected_results": [
+      {
+        "title": "Inventário do Farol de Aurora",
+        "identifier": "farol-aurora",
+        "excerpt": "O intervalo da luz do Farol de Aurora é de doze segundos."
+      }
+    ]
+  },
+  {
+    "id": "inspecao-da-lente",
+    "question": "Quando a equipe inspeciona a lente do farol?",
+    "expected_results": [
+      {
+        "title": "Inventário do Farol de Aurora",
+        "identifier": "farol-aurora",
+        "excerpt": "A equipe inspeciona a lente do farol toda segunda-feira."
+      }
+    ]
+  },
+  {
+    "id": "dois-trechos-do-farol",
+    "question": "Farol?",
+    "expected_results": [
+      {
+        "title": "Inventário do Farol de Aurora",
+        "identifier": "farol-aurora",
+        "excerpt": "O intervalo da luz do Farol de Aurora é de doze segundos."
+      },
+      {
+        "title": "Inventário do Farol de Aurora",
+        "identifier": "farol-aurora",
+        "excerpt": "A equipe inspeciona a lente do farol toda segunda-feira."
+      }
+    ]
+  },
+  {
+    "id": "cultivo-na-estufa",
+    "question": "A Estufa de Boreal cultiva manjericão?",
+    "expected_results": [
+      {
+        "title": "Diário da Estufa de Boreal",
+        "identifier": "estufa-boreal",
+        "excerpt": "A estufa de Boreal cultiva manjericão e hortelã."
+      }
+    ]
+  },
+  {
+    "id": "horario-da-irrigacao",
+    "question": "Quando começa a IRRIGAÇÃO automática?",
+    "expected_results": [
+      {
+        "title": "Diário da Estufa de Boreal",
+        "identifier": "estufa-boreal",
+        "excerpt": "A irrigação automática começa às seis da manhã."
+      }
+    ]
+  },
+  {
+    "id": "lagoa-fora-das-fontes",
+    "question": "Qual é a profundidade da lagoa?",
+    "expected_results": []
+  },
+  {
+    "id": "ano-ausente-no-inventario",
+    "question": "Qual é o ano de construção do Farol de Aurora?",
+    "expected_results": []
+  },
+  {
+    "id": "alecrim-ausente-na-estufa",
+    "question": "A Estufa de Boreal cultiva alecrim?",
+    "expected_results": []
+  },
+  {
+    "id": "intervalo-com-outras-palavras",
+    "question": "Quanto tempo passa entre os clarões do Farol de Aurora?",
+    "expected_results": [
+      {
+        "title": "Inventário do Farol de Aurora",
+        "identifier": "farol-aurora",
+        "excerpt": "O intervalo da luz do Farol de Aurora é de doze segundos."
+      }
+    ]
+  }
+]
