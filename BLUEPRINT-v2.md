@@ -273,6 +273,12 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos três testes. A consulta do intervalo da luz retornou apenas `farol-aurora`. A verificação da saída da CLI confirmou o título e que `O intervalo da luz do Farol de Aurora é de doze segundos.` existe literalmente na fonte indicada. A pergunta sobre a profundidade da lagoa retornou `Nenhuma correspondência nas fontes locais.`
 - A saída estruturada para uso pelo agente foi entregue em 14 de dezembro. O registro dessa data documenta a opção `--json` e sua validação.
 
+### 2026-12-09 — Experimento com modelos locais no Cline
+
+- Nos testes de 8 e 9 de dezembro, o Cline rodou localmente com Ollama em uma RTX 3070 de 8 GB e 32 GB de RAM. O contexto foi fixado em 16.384 tokens para evitar truncamento. O `ollama ps` mostrou contexto de 16.384 tokens e 100% de uso de GPU para `qwen2.5-16k` (Plan) e `qwen2.5-coder-16k` (Act).
+- As tentativas com `qwen2.5`, `qwen2.5-coder` e `deepseek-r1:8b` tiveram falhas no uso de ferramentas, incluindo nomes de arquivos inventados e chamadas escritas como texto.
+- Com `qwen3-16k` em Plan e Act, o Cline leu `research.py` e identificou as quatro funções. Nas duas tentativas de edição via SEARCH/REPLACE, enviou `\n` como texto literal no lugar de quebras de linha. A opção **Use Compact Prompt** não apareceu na versão testada.
+
 ### 2026-12-14 — Saída JSON no Projeto 02
 
 - `results_to_dict` preserva a ordem dos resultados e os campos `title`, `identifier` e `excerpt`. A opção `--json` imprime um array que pode ser consumido pelo agente. A CLI mantém a saída em texto como padrão.
