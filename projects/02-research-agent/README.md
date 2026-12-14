@@ -34,6 +34,25 @@ correspondência retorna `[]`.
 .\.venv\Scripts\python.exe .\research.py --json "Qual é a profundidade da lagoa?"
 ```
 
+## Relatório com trechos e fontes
+
+O `report.py` recebe o JSON da busca pela entrada padrão e escreve um relatório
+Markdown. Cada trecho mantém o identificador de origem, e a seção **Fontes**
+lista uma vez o título e o identificador de cada fonte, na ordem em que ela aparece.
+
+```powershell
+.\.venv\Scripts\python.exe .\research.py --json "Qual é o intervalo da luz do farol de Aurora?" |
+    .\.venv\Scripts\python.exe -X utf8 .\report.py
+
+.\.venv\Scripts\python.exe .\research.py --json "Qual é a profundidade da lagoa?" |
+    .\.venv\Scripts\python.exe -X utf8 .\report.py
+```
+
+A primeira consulta cita `farol-aurora` junto ao trecho original e na lista de
+fontes. A segunda gera um relatório com a mensagem **Nenhuma correspondência nas
+fontes locais.** Uma entrada JSON inválida gera uma mensagem de erro e código
+de saída 2.
+
 ## Testes
 
 ```powershell

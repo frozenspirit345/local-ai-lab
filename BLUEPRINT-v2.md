@@ -106,7 +106,7 @@ Critérios de conclusão:
 ### Projeto 02 — AI Research Agent
 Agente que recebe uma pergunta, pesquisa usando ferramentas permitidas, organiza fontes e produz um relatório verificável.
 
-**Status:** consulta a fontes locais verificada pela CLI, com saída em texto e JSON.
+**Status:** consulta a fontes locais pela CLI e relatório Markdown com trechos e fontes gerado a partir do JSON.
 
 Aprendizado: tool calling, planejamento, pesquisa, síntese e avaliação.
 
@@ -191,6 +191,7 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Criar ambiente Python isolado e README do projeto.
 - [x] Implementar e testar a consulta local pela CLI com trechos literais e identificação da fonte.
 - [x] Expor os resultados da consulta como JSON para uso pelo agente.
+- [x] Gerar relatório com trechos e fontes a partir do JSON da consulta local.
 
 ## 10. Registro de decisões e progresso
 
@@ -283,3 +284,9 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 
 - `results_to_dict` preserva a ordem dos resultados e os campos `title`, `identifier` e `excerpt`. A opção `--json` imprime um array que pode ser consumido pelo agente. A CLI mantém a saída em texto como padrão.
 - `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos seis testes. As duas consultas do README foram verificadas em texto e JSON. Em JSON, a pergunta sobre o intervalo da luz retornou um registro de `farol-aurora` com o trecho literal da fonte, e a pergunta sobre a lagoa retornou `[]`.
+
+### 2026-12-14 — Relatório com fontes no Projeto 02
+
+- `report.py` lê o JSON da busca pela entrada padrão e monta um relatório Markdown. Cada trecho preserva o texto original e o identificador de origem. A lista de fontes apresenta cada identificador e título uma vez. O array vazio gera um relatório com a mensagem de ausência de correspondência.
+- `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos nove testes. As duas consultas do README foram verificadas pelo pipe no PowerShell. A consulta do farol exibiu o trecho de doze segundos e a fonte `farol-aurora`. A da lagoa exibiu `Nenhuma correspondência nas fontes locais.`
+- Próximo passo: montar um conjunto de perguntas para verificar se os relatórios citam as fontes esperadas e sinalizam quando não há resultados.
