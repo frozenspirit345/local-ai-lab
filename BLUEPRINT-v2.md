@@ -188,6 +188,8 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Gravar e publicar a demonstração do Local RAG no README.
 
 ### Projeto 02
+- [x] Criar ambiente Python isolado e README do projeto.
+- [x] Implementar e testar a consulta local pela CLI com trechos literais e identificação da fonte.
 - [x] Expor os resultados da consulta como JSON para uso pelo agente.
 
 ## 10. Registro de decisões e progresso
@@ -264,6 +266,12 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - O teste confirmou zero chamadas a `index_chunks` no upload, uma após clicar em **Indexar PDF** e uma no total após enviar duas perguntas. As duas buscas receberam as perguntas na ordem de envio e o mesmo identificador SHA-256 dos bytes enviados. O AppTest terminou sem exceções na interface.
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_streamlit_app.py -v` passou em 1 teste e `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 44 testes. O Streamlit emitiu o aviso `missing ScriptRunContext` nas duas execuções, ambas com código de saída 0.
 - Próximo passo: automatizar a verificação de que trocar o PDF limpa a resposta da sessão anterior.
+
+### 2026-12-08 — Consulta local no Projeto 02
+
+- `projects/02-research-agent` tem ambiente `.venv` próprio com Python 3.12.10. A consulta usa a biblioteca padrão para buscar nas duas fontes sintéticas de `sources.json`. Uma linha corresponde se contiver todos os termos relevantes da pergunta como palavras inteiras, com acentos e caixa normalizados.
+- Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos três testes. A consulta do intervalo da luz retornou apenas `farol-aurora`. A verificação da saída da CLI confirmou o título e que `O intervalo da luz do Farol de Aurora é de doze segundos.` existe literalmente na fonte indicada. A pergunta sobre a profundidade da lagoa retornou `Nenhuma correspondência nas fontes locais.`
+- A saída estruturada para uso pelo agente foi entregue em 14 de dezembro. O registro dessa data documenta a opção `--json` e sua validação.
 
 ### 2026-12-14 — Saída JSON no Projeto 02
 
