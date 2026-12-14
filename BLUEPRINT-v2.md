@@ -193,6 +193,7 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [x] Expor os resultados da consulta como JSON para uso pelo agente.
 - [x] Gerar relatório com trechos e fontes a partir do JSON da consulta local.
 - [x] Avaliar a busca e o relatório com fontes esperadas e casos sem resposta.
+- [x] Recuperar o trecho do intervalo da luz na pergunta reformulada sobre os clarões.
 
 ## 10. Registro de decisões e progresso
 
@@ -297,3 +298,9 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - `evaluation_cases.json` reúne nove consultas com resultados esperados para as duas fontes sintéticas. Os trechos esperados foram conferidos literalmente no corpus. O avaliador usa as CLIs de busca e relatório em sequência e compara as duas saídas com as expectativas.
 - `.\.venv\Scripts\python.exe -X utf8 .\evaluate.py` aprovou 8 de 9 casos, incluindo os três sem evidência, e retornou código 1. A pergunta “Quanto tempo passa entre os clarões do Farol de Aurora?” esperava `farol-aurora`, mas a busca retornou `[]` e o relatório indicou ausência de correspondência. A suíte unitária passou nos nove testes.
 - Próximo passo: avaliar uma estratégia de busca que aceite reformulações e preservar o comportamento verificado nos três casos sem evidência.
+
+### 2026-12-14 — Reformulação da consulta sobre os clarões no Projeto 02
+
+- A busca tenta primeiro os termos da pergunta original. Se a expressão sobre o tempo entre os clarões não encontrar correspondências, ela é consultada como “intervalo da luz”. Os demais termos relevantes continuam obrigatórios.
+- `.\.venv\Scripts\python.exe -X utf8 .\evaluate.py` passou nos nove casos. O relatório sobre os clarões citou `farol-aurora` e exibiu o trecho literal dos doze segundos. Os casos da lagoa, do ano de construção e do alecrim continuaram sem resposta. `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos doze testes.
+- Próximo passo: acrescentar outras reformulações com fontes esperadas à avaliação antes de ampliar a regra de busca.

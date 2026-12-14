@@ -4,7 +4,7 @@ import subprocess
 import sys
 import unittest
 
-from research import SearchResult, load_sources, results_to_dict, search_sources
+from research import SearchResult, Source, load_sources, results_to_dict, search_sources
 
 
 class SearchSourcesTests(unittest.TestCase):
@@ -33,6 +33,32 @@ class SearchSourcesTests(unittest.TestCase):
         for question in ("auror", "Qual é o?", ""):
             with self.subTest(question=question):
                 self.assertEqual(search_sources(question, sources), [])
+
+
+    def test_reformulacoes_retornam_o_intervalo_com_o_trecho_original(self) -> None:
+        questions = (
+            "Quanto tempo passa entre os clarões do Farol de Aurora?",
+            "Qual é o intervalo entre os CLAROES do Farol de Aurora?",
+        )
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertEqual(search_sources(question, iter(load_sources())), [SearchResult(
+                    "Inventário do Farol de Aurora",
+                    "farol-aurora",
+                    "O intervalo da luz do Farol de Aurora é de doze segundos.",
+                )])
+
+    def test_reformulacao_mantem_restricoes_sem_evidencia(self) -> None:
+        question = "Quanto tempo passa entre os clarões do Farol de Aurora em dia de neblina?"
+
+        self.assertEqual(search_sources(question, load_sources()), [])
+
+    def test_correspondencia_literal_tem_prioridade_sobre_reformulacao(self) -> None:
+        source = Source("Registro de sinais", "registro", "O tempo entre os clarões é de dez segundos.")
+
+        self.assertEqual(search_sources("Tempo entre os clarões?", [*load_sources(), source]), [
+            SearchResult(source.title, source.identifier, source.text),
+        ])
 
 
 class JsonOutputTests(unittest.TestCase):

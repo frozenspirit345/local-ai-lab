@@ -4,6 +4,10 @@ A primeira ferramenta do Projeto 02 recebe uma pergunta e procura trechos em dua
 
 A busca ignora acentos, diferenças de maiúsculas e minúsculas e palavras comuns, como `qual`, `é` e `do`. Uma linha corresponde quando contém todos os termos restantes como palavras inteiras. Os resultados seguem a ordem das fontes e das linhas no arquivo.
 
+Se a busca literal não encontrar trechos, expressões como “tempo entre os
+clarões” e “intervalo entre os clarões” são consultadas como “intervalo da luz”.
+A busca continua exigindo os outros termos relevantes da pergunta.
+
 ## Ambiente e execução no PowerShell
 
 Na raiz do repositório, com o Python 3.12 instalado:
@@ -68,9 +72,9 @@ Na pasta do projeto, execute no PowerShell:
 ```
 
 O código de saída é 0 quando todos os casos passam e 1 quando há divergência.
-Na primeira execução, 8 de 9 passaram. A pergunta sobre o intervalo entre os
-clarões espera `farol-aurora`, mas retorna `[]` porque a busca exige que os
-termos relevantes apareçam no trecho.
+A avaliação atual aprova os nove casos. A pergunta sobre o intervalo entre os
+clarões cita `farol-aurora` e recupera o trecho de doze segundos. As três
+consultas sem evidência continuam com resultados vazios.
 
 ## Testes
 

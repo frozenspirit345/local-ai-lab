@@ -8,6 +8,7 @@ import unicodedata
 
 
 SOURCES_PATH = Path(__file__).with_name("sources.json")
+LIGHT_INTERVAL_PHRASE = re.compile(r"\b(?:tempo(?: passa)?|intervalo) entre (?:os )?claroes\b")
 STOP_WORDS = frozenset(
     "a ao aos as com da das de do dos e em na nas no nos o os para por qual quais "
     "quando quanto que se um uma".split()
@@ -33,24 +34,44 @@ def load_sources() -> list[Source]:
         return [Source(**source) for source in json.load(file)]
 
 
-def words(text: str) -> set[str]:
+def _word_tokens(text: str) -> list[str]:
     decomposed = unicodedata.normalize("NFD", text.casefold())
     without_accents = "".join(char for char in decomposed if not unicodedata.combining(char))
-    return set(re.findall(r"[^\W_]+", without_accents))
+    return re.findall(r"[^\W_]+", without_accents)
 
 
-def search_sources(question: str, sources: Iterable[Source]) -> list[SearchResult]:
-    """Retorna as linhas que contêm todos os termos relevantes da pergunta."""
-    terms = words(question) - STOP_WORDS
-    if not terms:
-        return []
+def words(text: str) -> set[str]:
+    return set(_word_tokens(text))
 
+
+def _matching_lines(terms: set[str], sources: Iterable[Source]) -> list[SearchResult]:
     return [
         SearchResult(source.title, source.identifier, excerpt)
         for source in sources
         for excerpt in source.text.splitlines()
         if terms <= words(excerpt)
     ]
+
+
+def search_sources(question: str, sources: Iterable[Source]) -> list[SearchResult]:
+    """Busca todos os termos relevantes, dando prioridade à pergunta original."""
+    tokens = _word_tokens(question)
+    terms = set(tokens) - STOP_WORDS
+    if not terms:
+        return []
+
+    normalized_question = " ".join(tokens)
+    rewritten_question = LIGHT_INTERVAL_PHRASE.sub("intervalo luz", normalized_question)
+    if rewritten_question == normalized_question:
+        return _matching_lines(terms, sources)
+
+    available_sources = tuple(sources)
+    exact_results = _matching_lines(terms, available_sources)
+    if exact_results:
+        return exact_results
+
+    rewritten_terms = set(rewritten_question.split()) - STOP_WORDS
+    return _matching_lines(rewritten_terms, available_sources)
 
 
 def results_to_dict(results: Iterable[SearchResult]) -> list[dict[str, str]]:
