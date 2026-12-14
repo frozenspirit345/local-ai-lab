@@ -106,6 +106,8 @@ Critérios de conclusão:
 ### Projeto 02 — AI Research Agent
 Agente que recebe uma pergunta, pesquisa usando ferramentas permitidas, organiza fontes e produz um relatório verificável.
 
+**Status:** consulta a fontes locais verificada pela CLI, com saída em texto e JSON.
+
 Aprendizado: tool calling, planejamento, pesquisa, síntese e avaliação.
 
 ### Projeto 03 — Local Coding Agent
@@ -185,6 +187,9 @@ git config --local user.email "SEU_ENDERECO_NOREPLY_DO_GITHUB"
 - [ ] Ampliar testes, tratamento de erros e README para o fluxo completo de RAG.
 - [x] Gravar e publicar a demonstração do Local RAG no README.
 
+### Projeto 02
+- [x] Expor os resultados da consulta como JSON para uso pelo agente.
+
 ## 10. Registro de decisões e progresso
 
 Ao tomar uma decisão arquitetural relevante, registrar:
@@ -259,3 +264,8 @@ Ao concluir qualquer item do checklist, marcar `[x]` e registrar evidência brev
 - O teste confirmou zero chamadas a `index_chunks` no upload, uma após clicar em **Indexar PDF** e uma no total após enviar duas perguntas. As duas buscas receberam as perguntas na ordem de envio e o mesmo identificador SHA-256 dos bytes enviados. O AppTest terminou sem exceções na interface.
 - Na pasta do projeto, `.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_streamlit_app.py -v` passou em 1 teste e `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos 44 testes. O Streamlit emitiu o aviso `missing ScriptRunContext` nas duas execuções, ambas com código de saída 0.
 - Próximo passo: automatizar a verificação de que trocar o PDF limpa a resposta da sessão anterior.
+
+### 2026-12-14 — Saída JSON no Projeto 02
+
+- `results_to_dict` preserva a ordem dos resultados e os campos `title`, `identifier` e `excerpt`. A opção `--json` imprime um array que pode ser consumido pelo agente. A CLI mantém a saída em texto como padrão.
+- `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` passou nos seis testes. As duas consultas do README foram verificadas em texto e JSON. Em JSON, a pergunta sobre o intervalo da luz retornou um registro de `farol-aurora` com o trecho literal da fonte, e a pergunta sobre a lagoa retornou `[]`.

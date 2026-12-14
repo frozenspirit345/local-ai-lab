@@ -1,6 +1,6 @@
 import argparse
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
 import re
@@ -53,11 +53,21 @@ def search_sources(question: str, sources: Iterable[Source]) -> list[SearchResul
     ]
 
 
+def results_to_dict(results: Iterable[SearchResult]) -> list[dict[str, str]]:
+    """Converte os resultados em registros com título, identificador e trecho."""
+    return [asdict(result) for result in results]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Pesquisa uma pergunta nas fontes locais de exemplo.")
     parser.add_argument("pergunta", help="pergunta a pesquisar, entre aspas")
+    parser.add_argument("--json", action="store_true", help="emite os resultados como JSON")
     args = parser.parse_args()
     results = search_sources(args.pergunta, load_sources())
+
+    if args.json:
+        print(json.dumps(results_to_dict(results)))
+        return
 
     if not results:
         print("Nenhuma correspondência nas fontes locais.")

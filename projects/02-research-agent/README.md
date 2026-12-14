@@ -22,6 +22,18 @@ A ferramenta usa apenas a biblioteca padrão do Python. Na pasta do projeto, exe
 
 A primeira consulta retorna `farol-aurora` e o trecho `O intervalo da luz do Farol de Aurora é de doze segundos.` A segunda exibe `Nenhuma correspondência nas fontes locais.`
 
+## Saída JSON
+
+Use a opção `--json` para receber somente um array JSON. Cada resultado contém
+`title` (título), `identifier` (identificador da fonte) e `excerpt` (trecho
+original). Os acentos são preservados ao ler o JSON. Uma consulta sem
+correspondência retorna `[]`.
+
+```powershell
+.\.venv\Scripts\python.exe .\research.py --json "Qual é o intervalo da luz do farol de Aurora?"
+.\.venv\Scripts\python.exe .\research.py --json "Qual é a profundidade da lagoa?"
+```
+
 ## Testes
 
 ```powershell
